@@ -1,0 +1,28 @@
+#!/system/bin/sh
+# Otimizacao de memoria (ZRAM + VM + LMK) - Kindle Fire HD 8.9 (jem)
+# Instalado em /system/etc/init.d/99tuning (chmod 755)
+
+# 1. Redimensionar ZRAM de 128 MB para 256 MB
+if [ -e /dev/block/zram0 ]; then
+    swapoff /dev/block/zram0 2>/dev/null
+    if [ -e /sys/block/zram0/reset ]; then
+        echo 1 > /sys/block/zram0/reset
+    fi
+    echo 268435456 > /sys/block/zram0/disksize
+    mkswap /dev/block/zram0 >/dev/null 2>&1
+    swapon /dev/block/zram0 >/dev/null 2>&1
+fi
+
+# 2. Parametros de VM para 785 MB RAM + ZRAM
+echo 85 > /proc/sys/vm/swappiness
+echo 100 > /proc/sys/vm/vfs_cache_pressure
+
+# 3. LowMemoryKiller (paginas de 4KB: 16M, 24M, 32M, 48M, 64M, 96M)
+# Aplicado imediatamente e reaplicado apos o boot do ActivityManagerService
+if [ -e /sys/module/lowmemorykiller/parameters/minfree ]; then
+    echo "4096,6144,8192,12288,16384,24576" > /sys/module/lowmemorykiller/parameters/minfree
+    (sleep 45; echo "4096,6144,8192,12288,16384,24576" > /sys/module/lowmemorykiller/parameters/minfree) &
+fi
+
+# 4. Manter ADB por rede disponivel apos reinicializacao (manutencao)
+setprop service.adb.tcp.port 5555

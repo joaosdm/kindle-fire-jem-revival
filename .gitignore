@@ -1,0 +1,25 @@
+# Backups locais do dispositivo (arquivos grandes / dados pessoais)
+backup/
+Livros/
+tmp_*/
+
+# Binarios, midias e arquivos de build
+*.img
+*.tar.gz
+*.apk
+*.mp4
+*.mkv
+*.avi
+*.pdf
+*.epub
+*.gba
+*.gbc
+*.gb
+*.bin
+*.md.rom
+*.so
+*.zip
+launcher/build/
+launcher/debug.keystore
+__pycache__/
+*.pyc
